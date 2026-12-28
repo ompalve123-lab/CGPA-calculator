@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PVG COET SGPA & CGPA Calculator</title>
+    <style>
+        /* Design Tokens & Themes */
+        :root {
+            --bg: #0b1120;
+            --bg-elevated: #111827;
+            --card: #151f32;
+            --card-header: #1a263d;
+            --border: #24324d;
+            --text: #f1f5f9;
+            --text-muted: #94a3b8;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --primary-soft: rgba(99, 102, 241, 0.14);
+            --success: #10b981;
+            --success-soft: rgba(16, 185, 129, 0.14);
+            --warning: #f59e0b;
+            --warning-soft: rgba(245, 158, 11, 0.15);
+            --danger: #ef4444;
+            --danger-soft: rgba(239, 68, 68, 0.15);
+            --input-bg: #0f172a;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+            --radius: 16px;
+        }
+
+        [data-theme="light"] {
+            --bg: #f1f5f9;
+            --bg-elevated: #e2e8f0;
+            --card: #ffffff;
+            --card-header: #f8fafc;
+            --border: #cbd5e1;
+            --text: #0f172a;
+            --text-muted: #475569;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-soft: rgba(79, 70, 229, 0.1);
+            --success: #059669;
+            --success-soft: rgba(5, 150, 105, 0.1);
+            --warning: #d97706;
+            --warning-soft: rgba(217, 119, 6, 0.12);
+            --danger: #dc2626;
+            --danger-soft: rgba(220, 38, 38, 0.1);
+            --input-bg: #f8fafc;
+            --shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 20px 16px 48px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .brand h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .brand p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 14px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease, transform 0.1s ease;
+        }
+
+        .btn:hover {
+            border-color: var(--primary);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-danger {
+            color: var(--danger);
+            border-color: rgba(239, 68, 68, 0.35);
+            background: var(--danger-soft);
+        }
+
+        .btn-danger:hover {
+            border-color: var(--danger);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            padding: 5px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 9px 18px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--text);
+        }
+
+        .tab-btn.active {
+            background: var(--card);
+            color: var(--primary);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Summary Grid */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 900px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-card.highlight {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, var(--card) 0%, var(--primary-soft) 100%);
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-top: 4px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat-sub {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Fail Alert */
+        .alert-banner {
+            background: var(--danger-soft);
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            color: var(--danger);
+            border-radius: 12px;
+            padding: 12px 16px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        /* Control Bar */
+        .control-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 20px;
+        }
+
+        .toggle-group {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            padding: 4px;
+            border-radius: 10px;
+        }
+
+        .round-btn {
+            padding: 6px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            border-radius: 7px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .round-btn.active {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* Semester Grid */
+        .sem-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 1080px) {
+            .sem-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .card-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 14px 18px;
+            background: var(--card-header);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .card-subtitle {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .badge-primary { background: var(--primary-soft); color: var(--primary); }
+        .badge-success { background: var(--success-soft); color: var(--success); }
+        .badge-warning { background: var(--warning-soft); color: var(--warning); }
+        .badge-danger { background: var(--danger-soft); color: var(--danger); }
+
+        .grade-o { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .grade-ap { background: rgba(99, 102, 241, 0.2); color: #818cf8; }
+        .grade-a { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+        .grade-b { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        .grade-f { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+
+        /* Tables */
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.84rem;
+        }
+
+        th, td {
+            padding: 10px 10px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            font-weight: 700;
+            background: var(--card-header);
+            white-space: nowrap;
+        }
+
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .mono { font-variant-numeric: tabular-nums; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+        tfoot td {
+            font-weight: 700;
+            background: var(--card-header);
+            border-bottom: none;
+        }
+
+        /* Inputs */
+        .input-num, .input-text {
+            background: var(--input-bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 8px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            outline: none;
+            transition: border-color 0.15s ease;
+        }
+
+        .input-num {
+            width: 72px;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .input-num.small {
+            width: 56px;
+        }
+
+        .input-text {
+            width: 100%;
+            min-width: 130px;
+            font-weight: 500;
+        }
+
+        .input-num:focus, .input-text:focus {
+            border-color: var(--primary);
+        }
+
+        .legend-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .chip {
+            font-size: 0.74rem;
+            padding: 4px 10px;
+            border-radius: 8px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+
+        .details-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .footer-note {
+            margin-top: 28px;
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="brand">
+                <h1>PVG COET SGPA &amp; CGPA Calculator</h1>
+                <p>First Year B.Tech (Group-2) • 21 Credits / Semester • 700 Marks Scheme</p>
+            </div>
+            <div class="header-actions">
+                <button id="btnTheme" type="button" class="btn">☀️ Light Mode</button>
+                <button id="btnEdit" type="button" class="btn">✏️ Edit Mode</button>
+                <button id="btnReset" type="button" class="btn btn-danger">↺ Reset Defaults</button>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs" aria-label="Primary views">
+            <button id="tabCalc" type="button" class="tab-btn active">📊 Calculator</button>
+            <button id="tabDetails" type="button" class="tab-btn">📚 Subject Details &amp; Scheme</button>
+        </nav>
+
+        <!-- TAB 1: CALCULATOR -->
+        <section id="viewCalc">
+            <!-- Summary Cards -->
+            <div class="summary-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Sem 1 SGPA</div>
+                    <div class="stat-value mono" id="statSem1Sgpa">0.00</div>
+                    <div class="stat-sub" id="statSem1Meta">0 / 700 marks • 21 credits</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Sem 2 SGPA</div>
+                    <div class="stat-value mono" id="statSem2Sgpa">0.00</div>
+                    <div class="stat-sub" id="statSem2Meta">0 / 700 marks • 21 credits</div>
+                </div>
+                <div class="stat-card highlight">
+                    <div class="stat-label">First Year CGPA</div>
+                    <div class="stat-value mono" id="statCgpa">0.00</div>
+                    <div class="stat-sub" id="statCgpaMeta">Weighted avg of 42 credits</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Equivalent Percentage</div>
+                    <div class="stat-value mono" id="statPercent">0.00%</div>
+                    <div class="stat-sub">Formula: CGPA × 9.5</div>
+                </div>
+            </div>
+
+            <!-- Fail Warning Banner -->
+            <div id="failBanner" class="alert-banner hidden"></div>
+
+            <!-- Rounding Rule Controls -->
+            <div class="control-bar">
+                <div style="font-size: 0.84rem; font-weight: 600;">
+                    Rounding Rule for Grade Brackets:
+                </div>
+                <div class="toggle-group">
+                    <button id="btnRoundNearest" type="button" class="round-btn active">
+                        Round % (90.4% → 90% → A+)
+                    </button>
+                    <button id="btnRoundStrict" type="button" class="round-btn">
+                        Strict &gt; 90% (90.4% → O)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Semesters Grid -->
+            <div id="semestersContainer" class="sem-grid"></div>
+        </section>
+
+        <!-- TAB 2: SUBJECT DETAILS & SCHEME -->
+        <section id="viewDetails" class="hidden">
+            <div class="details-stack">
+                <div class="card" style="padding: 18px;">
+                    <h2 style="font-size: 1.1rem; font-weight: 700;">Subject Details &amp; Marks Breakdown</h2>
+                    <p style="font-size: 0.84rem; color: var(--text-muted); margin-top: 4px;">
+                        Complete curriculum structure showing Teaching Hours (L/T/P), Credits, Theory Exam Scheme (CCE/MSE &amp; ESE), and Laboratory Exam Scheme (TW, PR, OR).
+                    </p>
+                    <div class="legend-chips">
+                        <span class="chip"><strong>L:</strong> Lecture</span>
+                        <span class="chip"><strong>T:</strong> Tutorial</span>
+                        <span class="chip"><strong>P:</strong> Practical</span>
+                        <span class="chip"><strong>CCE/MSE:</strong> Mid-Sem / Continuous Eval</span>
+                        <span class="chip"><strong>ESE:</strong> End-Sem Exam</span>
+                        <span class="chip"><strong>TW:</strong> Term Work</span>
+                        <span class="chip"><strong>PR:</strong> Practical</span>
+                        <span class="chip"><strong>OR:</strong> Oral</span>
+                    </div>
+                </div>
+
+                <!-- Dynamic Details Tables -->
+                <div id="detailsContainer" class="details-stack"></div>
+
+                <!-- Official Grading Scale Table (Table 3) -->
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <div class="card-title">Official PVG Grading Scale (Table 3)</div>
+                            <div class="card-subtitle">Marks percentage to Grade Letter and Grade Point conversion</div>
+                        </div>
+                        <span class="badge badge-primary">10-Point Scale</span>
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th class="text-center">Sr. No.</th>
+                                    <th>% of Max. Marks</th>
+                                    <th class="text-center">Grade Point</th>
+                                    <th>Grade Letter</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="text-center mono">1</td>
+                                    <td class="mono">91 ≤ Marks ≤ 100</td>
+                                    <td class="text-center mono"><strong>10</strong></td>
+                                    <td><span class="badge grade-o">O (Outstanding)</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-center mono">2</td>
+                                    <td class="mono">76 ≤ Marks ≤ 90</td>
+                                    <td class="text-center mono"><strong>9</strong></td>
+                                    <td><span class="badge grade-ap">A+ (Excellent)</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-center mono">3</td>
+                                    <td class="mono">60 ≤ Marks ≤ 75</td>
+                                    <td class="text-center mono"><strong>8</strong></td>
+                                    <td><span class="badge grade-a">A (Very Good)</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-center mono">4</td>
+                                    <td class="mono">55 ≤ Marks ≤ 59</td>
+                                    <td class="text-center mono"><strong>7</strong></td>
+                                    <td><span class="badge grade-b">B+ (Good)</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-center mono">5</td>
+                                    <td class="mono">50 ≤ Marks ≤ 54</td>
+                                    <td class="text-center mono"><strong>6</strong></td>
+                                    <td><span class="badge grade-b">B (Above Average)</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-center mono">6</td>
+                                    <td class="mono">45 ≤ Marks ≤ 49</td>
+                                    <td class="text-center mono"><strong>5</strong></td>
+                                    <td><span class="badge grade-b">C (Average)</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-center mono">7</td>
+                                    <td class="mono">40 ≤ Marks ≤ 44</td>
+                                    <td class="text-center mono"><strong>4</strong></td>
+                                    <td><span class="badge grade-b">D (Pass)</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="text-center mono">8</td>
+                                    <td class="mono">Marks &lt; 40</td>
+                                    <td class="text-center mono"><strong>0</strong></td>
+                                    <td><span class="badge grade-f">F (Fail)</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer-note">
+            SGPA = Σ(Cᵢ × Gᵢ) / ΣCᵢ &nbsp;•&nbsp; CGPA = Total Weighted Grade Points / Total Credits &nbsp;•&nbsp; Percentage = CGPA × 9.5
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            'use strict';
+
+            var STORAGE_KEY = 'pvg_cgpa_calc_state_v3';
+
+            var DEFAULT_DATA = {
+                sem1: {
+                    title: 'Semester 1',
+                    subtitle: 'First Year B.Tech • Group-1 (Mirrors Sem-II 21-credit scheme)',
+                    courses: [
+                        { category: 'BSC', code: 'SH101', name: 'Maths', L: 3, T: 1, P: 0, credits: 4, cce: 50, ese: 50, tw: 25, pr: 0, or: 0, maxMarks: 125, marks: 90 },
+                        { category: 'BSC', code: '—', name: 'Physics', L: 2, T: 0, P: 2, credits: 3, cce: 50, ese: 50, tw: 25, pr: 0, or: 0, maxMarks: 125, marks: 100 },
+                        { category: 'ESC', code: '—', name: 'Electronics', L: 2, T: 0, P: 2, credits: 3, cce: 50, ese: 50, tw: 25, pr: 0, or: 0, maxMarks: 125, marks: 105 },
+                        { category: 'ESC', code: '—', name: 'Engg. Drawing', L: 2, T: 0, P: 2, credits: 3, cce: 50, ese: 50, tw: 25, pr: 0, or: 0, maxMarks: 125, marks: 100 },
+                        { category: 'PCC', code: '—', name: 'C-Programming', L: 1, T: 0, P: 2, credits: 2, cce: 0, ese: 0, tw: 50, pr: 0, or: 0, maxMarks: 50, marks: 45 },
+                        { category: 'VSEC', code: '—', name: 'Engg. Practices', L: 1, T: 0, P: 2, credits: 2, cce: 0, ese: 0, tw: 50, pr: 0, or: 0, maxMarks: 50, marks: 45 },
+                        { category: 'AEC', code: '—', name: 'Language', L: 2, T: 0, P: 0, credits: 2, cce: 0, ese: 0, tw: 50, pr: 0, or: 0, maxMarks: 50, marks: 45 },
+                        { category: 'CCC', code: '—', name: 'Co-curricular 1', L: 0, T: 0, P: 4, credits: 2, cce: 0, ese: 0, tw: 50, pr: 0, or: 0, maxMarks: 50, marks: 45 }
+                    ]
+                },
+                sem2: {
+                    title: 'Semester 2',
+                    subtitle: 'First Year B.Tech • Group-2 (Official Scheme)',
+                    courses: [
+                        { category: 'BSC', code: 'SH109', name: 'Differential Eq. & Integral Calculus', L: 3, T: 1, P: 0, credits: 4, cce: 50, ese: 50, tw: 25, pr: 0, or: 0, maxMarks: 125, marks: 113 },
+                        { category: 'BSC', code: 'SH102', name: 'Engineering Chemistry', L: 2, T: 0, P: 2, credits: 3, cce: 50, ese: 50, tw: 25, pr: 0, or: 0, maxMarks: 125, marks: 113 },
+                        { category: 'ESC', code: 'SH103', name: 'Fundamentals of Electrical Engg.', L: 2, T: 0, P: 2, credits: 3, cce: 50, ese: 50, tw: 25, pr: 0, or: 0, maxMarks: 125, marks: 113 },
+                        { category: 'ESC', code: 'SH104', name: 'Engineering Mechanics', L: 2, T: 0, P: 2, credits: 3, cce: 50, ese: 50, tw: 25, pr: 0, or: 0, maxMarks: 125, marks: 111 },
+                        { category: 'VSEC', code: 'SH106', name: 'Design Thinking', L: 1, T: 0, P: 2, credits: 2, cce: 0, ese: 0, tw: 50, pr: 0, or: 0, maxMarks: 50, marks: 45 },
+                        { category: 'IKS', code: 'SH114', name: 'Indian Knowledge System', L: 2, T: 0, P: 0, credits: 2, cce: 0, ese: 0, tw: 50, pr: 0, or: 0, maxMarks: 50, marks: 45 },
+                        { category: 'PCC', code: 'SH115', name: 'Python Programming', L: 1, T: 0, P: 2, credits: 2, cce: 0, ese: 0, tw: 50, pr: 0, or: 0, maxMarks: 50, marks: 45 },
+                        { category: 'CCC', code: 'SH116', name: 'Co-curricular Course-II', L: 0, T: 0, P: 4, credits: 2, cce: 0, ese: 0, tw: 50, pr: 0, or: 0, maxMarks: 50, marks: 45 }
+                    ]
+                }
+            };
+
+            function cloneObj(obj) {
+                return JSON.parse(JSON.stringify(obj));
+            }
+
+            // Safe localStorage helpers (never throw in sandboxed iframes)
+            function loadState() {
+                try {
+                    var raw = window.localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        var parsed = JSON.parse(raw);
+                        if (parsed && parsed.data && parsed.data.sem1 && parsed.data.sem2) {
+                            return parsed;
+                        }
+                    }
+                } catch (e) {
+                    // Ignore storage access errors
+                }
+                return {
+                    theme: 'dark',
+                    strictRounding: false,
+                    data: cloneObj(DEFAULT_DATA)
+                };
+            }
+
+            function saveState() {
+                try {
+                    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {
+                    // Ignore storage quota/sandbox errors
+                }
+            }
+
+            var state = loadState();
+            var editMode = false;
+
+            function escapeHtml(str) {
+                return String(str).replace(/[&<>"']/g, function (ch) {
+                    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+                });
+            }
+
+            // Grading calculation
+            function getGrade(rawPercent) {
+                var p = state.strictRounding ? rawPercent : Math.round(rawPercent);
+                if (state.strictRounding) {
+                    if (p > 90) return { letter: 'O', point: 10, cls: 'grade-o' };
+                    if (p > 75) return { letter: 'A+', point: 9, cls: 'grade-ap' };
+                    if (p >= 60) return { letter: 'A', point: 8, cls: 'grade-a' };
+                    if (p >= 55) return { letter: 'B+', point: 7, cls: 'grade-b' };
+                    if (p >= 50) return { letter: 'B', point: 6, cls: 'grade-b' };
+                    if (p >= 45) return { letter: 'C', point: 5, cls: 'grade-b' };
+                    if (p >= 40) return { letter: 'D', point: 4, cls: 'grade-b' };
+                    return { letter: 'F', point: 0, cls: 'grade-f' };
+                } else {
+                    if (p >= 91) return { letter: 'O', point: 10, cls: 'grade-o' };
+                    if (p >= 76) return { letter: 'A+', point: 9, cls: 'grade-ap' };
+                    if (p >= 60) return { letter: 'A', point: 8, cls: 'grade-a' };
+                    if (p >= 55) return { letter: 'B+', point: 7, cls: 'grade-b' };
+                    if (p >= 50) return { letter: 'B', point: 6, cls: 'grade-b' };
+                    if (p >= 45) return { letter: 'C', point: 5, cls: 'grade-b' };
+                    if (p >= 40) return { letter: 'D', point: 4, cls: 'grade-b' };
+                    return { letter: 'F', point: 0, cls: 'grade-f' };
+                }
+            }
+
+            // Apply theme
+            function applyTheme() {
+                document.documentElement.setAttribute('data-theme', state.theme);
+                var btn = document.getElementById('btnTheme');
+                if (btn) {
+                    btn.textContent = state.theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
+                }
+            }
+
+            // Apply rounding button UI
+            function applyRoundingUI() {
+                var nearestBtn = document.getElementById('btnRoundNearest');
+                var strictBtn = document.getElementById('btnRoundStrict');
+                if (state.strictRounding) {
+                    strictBtn.classList.add('active');
+                    nearestBtn.classList.remove('active');
+                } else {
+                    nearestBtn.classList.add('active');
+                    strictBtn.classList.remove('active');
+                }
+            }
+
+            // Recalculate & update all stats and row outputs
+            function updateCalculations() {
+                var grandCredits = 0;
+                var grandPoints = 0;
+                var failedSubjects = [];
+
+                ['sem1', 'sem2'].forEach(function (semKey) {
+                    var sem = state.data[semKey];
+                    var semCredits = 0;
+                    var semPoints = 0;
+                    var semMarks = 0;
+                    var semMax = 0;
+
+                    sem.courses.forEach(function (c, idx) {
+                        var maxM = Math.max(1, Number(c.maxMarks) || 1);
+                        var cr = Math.max(0, Number(c.credits) || 0);
+                        var m = Math.max(0, Math.min(maxM, Number(c.marks) || 0));
+                        c.marks = m;
+
+                        var pct = (m / maxM) * 100;
+                        var grade = getGrade(pct);
+                        var cg = cr * grade.point;
+
+                        semCredits += cr;
+                        semPoints += cg;
+                        semMarks += m;
+                        semMax += maxM;
+
+                        if (grade.point === 0) {
+                            failedSubjects.push(sem.title + ': ' + c.name);
+                        }
+
+                        var pctEl = document.getElementById(semKey + '-pct-' + idx);
+                        var gradeEl = document.getElementById(semKey + '-grade-' + idx);
+                        var gpEl = document.getElementById(semKey + '-gp-' + idx);
+                        var cgEl = document.getElementById(semKey + '-cg-' + idx);
+
+                        if (pctEl) pctEl.textContent = pct.toFixed(1) + '%';
+                        if (gradeEl) {
+                            gradeEl.textContent = grade.letter;
+                            gradeEl.className = 'badge ' + grade.cls;
+                        }
+                        if (gpEl) gpEl.textContent = grade.point;
+                        if (cgEl) cgEl.textContent = cg;
+                    });
+
+                    var sgpa = semCredits > 0 ? semPoints / semCredits : 0;
+                    grandCredits += semCredits;
+                    grandPoints += semPoints;
+
+                    var sgpaEl = document.getElementById(semKey === 'sem1' ? 'statSem1Sgpa' : 'statSem2Sgpa');
+                    var metaEl = document.getElementById(semKey === 'sem1' ? 'statSem1Meta' : 'statSem2Meta');
+                    var footCrEl = document.getElementById(semKey + '-foot-cr');
+                    var footCgEl = document.getElementById(semKey + '-foot-cg');
+                    var badgeEl = document.getElementById(semKey + '-badge');
+
+                    if (sgpaEl) sgpaEl.textContent = sgpa.toFixed(2);
+                    if (metaEl) metaEl.textContent = semMarks + ' / ' + semMax + ' marks • ' + semCredits + ' credits';
+                    if (footCrEl) footCrEl.textContent = semCredits;
+                    if (footCgEl) footCgEl.textContent = semPoints;
+                    if (badgeEl) badgeEl.textContent = 'SGPA: ' + sgpa.toFixed(2);
+                });
+
+                var cgpa = grandCredits > 0 ? grandPoints / grandCredits : 0;
+                var percent = cgpa * 9.5;
+
+                document.getElementById('statCgpa').textContent = cgpa.toFixed(2);
+                document.getElementById('statCgpaMeta').textContent = 'Weighted avg of ' + grandCredits + ' credits (' + grandPoints + ' pts)';
+                document.getElementById('statPercent').textContent = percent.toFixed(2) + '%';
+
+                var failBanner = document.getElementById('failBanner');
+                if (failedSubjects.length > 0) {
+                    failBanner.textContent = '⚠️ Below 40% (F grade) in: ' + failedSubjects.join(', ') + '. SGPA/CGPA is only awarded after clearing all courses.';
+                    failBanner.classList.remove('hidden');
+                } else {
+                    failBanner.classList.add('hidden');
+                }
+            }
+
+            // Render Semester Calculator Cards
+            function renderSemesters() {
+                var container = document.getElementById('semestersContainer');
+                container.innerHTML = '';
+
+                ['sem1', 'sem2'].forEach(function (semKey) {
+                    var sem = state.data[semKey];
+                    var card = document.createElement('div');
+                    card.className = 'card';
+
+                    var rowsHtml = sem.courses.map(function (c, idx) {
+                        var subjectCell = editMode
+                            ? '<input type="text" class="input-text" data-sem="' + semKey + '" data-idx="' + idx + '" data-field="name" value="' + escapeHtml(c.name) + '">'
+                            : '<strong>' + escapeHtml(c.name) + '</strong>' + (c.code && c.code !== '—' ? ' <span style="font-size:0.72rem;color:var(--text-muted);">(' + escapeHtml(c.code) + ')</span>' : '');
+
+                        var maxCell = editMode
+                            ? '<input type="number" min="1" max="500" class="input-num small" data-sem="' + semKey + '" data-idx="' + idx + '" data-field="maxMarks" value="' + c.maxMarks + '">'
+                            : '<span class="mono" style="color:var(--text-muted);">/ ' + c.maxMarks + '</span>';
+
+                        var creditCell = editMode
+                            ? '<input type="number" min="0" max="10" class="input-num small" data-sem="' + semKey + '" data-idx="' + idx + '" data-field="credits" value="' + c.credits + '">'
+                            : '<span class="mono">' + c.credits + '</span>';
+
+                        return (
+                            '<tr>' +
+                                '<td>' + subjectCell + '</td>' +
+                                '<td class="text-center" style="white-space:nowrap;">' +
+                                    '<input type="number" min="0" max="' + c.maxMarks + '" step="1" class="input-num" data-sem="' + semKey + '" data-idx="' + idx + '" data-field="marks" value="' + c.marks + '" aria-label="' + escapeHtml(c.name) + ' marks"> ' +
+                                    maxCell +
+                                '</td>' +
+                                '<td class="text-center mono" id="' + semKey + '-pct-' + idx + '">0.0%</td>' +
+                                '<td class="text-center"><span class="badge" id="' + semKey + '-grade-' + idx + '">—</span></td>' +
+                                '<td class="text-center mono" id="' + semKey + '-gp-' + idx + '">0</td>' +
+                                '<td class="text-center">' + creditCell + '</td>' +
+                                '<td class="text-right mono" style="font-weight:700;" id="' + semKey + '-cg-' + idx + '">0</td>' +
+                            '</tr>'
+                        );
+                    }).join('');
+
+                    card.innerHTML =
+                        '<div class="card-header">' +
+                            '<div>' +
+                                '<div class="card-title">' + escapeHtml(sem.title) + '</div>' +
+                                '<div class="card-subtitle">' + escapeHtml(sem.subtitle) + '</div>' +
+                            '</div>' +
+                            '<span class="badge badge-primary" id="' + semKey + '-badge">SGPA: 0.00</span>' +
+                        '</div>' +
+                        '<div class="table-wrap">' +
+                            '<table>' +
+                                '<thead>' +
+                                    '<tr>' +
+                                        '<th>Subject</th>' +
+                                        '<th class="text-center">Marks</th>' +
+                                        '<th class="text-center">%</th>' +
+                                        '<th class="text-center">Grade</th>' +
+                                        '<th class="text-center">GP</th>' +
+                                        '<th class="text-center">Cr</th>' +
+                                        '<th class="text-right">C×G</th>' +
+                                    '</tr>' +
+                                '</thead>' +
+                                '<tbody>' + rowsHtml + '</tbody>' +
+                                '<tfoot>' +
+                                    '<tr>' +
+                                        '<td colspan="5">Total</td>' +
+                                        '<td class="text-center mono" id="' + semKey + '-foot-cr">0</td>' +
+                                        '<td class="text-right mono" id="' + semKey + '-foot-cg">0</td>' +
+                                    '</tr>' +
+                                '</tfoot>' +
+                            '</table>' +
+                        '</div>';
+
+                    container.appendChild(card);
+                });
+
+                // Attach live input listeners
+                container.querySelectorAll('input').forEach(function (inp) {
+                    inp.addEventListener('input', function (e) {
+                        var el = e.target;
+                        var semKey = el.getAttribute('data-sem');
+                        var idx = parseInt(el.getAttribute('data-idx'), 10);
+                        var field = el.getAttribute('data-field');
+                        var course = state.data[semKey].courses[idx];
+
+                        if (field === 'name') {
+                            course.name = el.value;
+                        } else if (field === 'marks') {
+                            var val = parseFloat(el.value);
+                            if (isNaN(val)) val = 0;
+                            if (val < 0) val = 0;
+                            if (val > course.maxMarks) val = course.maxMarks;
+                            course.marks = val;
+                        } else if (field === 'maxMarks') {
+                            var mVal = Math.max(1, parseInt(el.value, 10) || 1);
+                            course.maxMarks = mVal;
+                            if (course.marks > mVal) course.marks = mVal;
+                        } else if (field === 'credits') {
+                            course.credits = Math.max(0, parseInt(el.value, 10) || 0);
+                        }
+
+                        saveState();
+                        updateCalculations();
+                        if (field !== 'marks') {
+                            renderDetails();
+                        }
+                    });
+                });
+
+                updateCalculations();
+            }
+
+            // Render Subject Details & Marks Breakdown Tables
+            function renderDetails() {
+                var container = document.getElementById('detailsContainer');
+                container.innerHTML = '';
+
+                function fmt(val) {
+                    return val && val > 0 ? val : '—';
+                }
+
+                ['sem1', 'sem2'].forEach(function (semKey) {
+                    var sem = state.data[semKey];
+                    var totL = 0, totT = 0, totP = 0, totCr = 0;
+                    var totCCE = 0, totESE = 0, totTW = 0, totPR = 0, totOR = 0, totMax = 0;
+
+                    var rows = sem.courses.map(function (c) {
+                        var L = Number(c.L) || 0;
+                        var T = Number(c.T) || 0;
+                        var P = Number(c.P) || 0;
+                        var cr = Number(c.credits) || 0;
+                        var cce = Number(c.cce) || 0;
+                        var ese = Number(c.ese) || 0;
+                        var tw = Number(c.tw) || 0;
+                        var pr = Number(c.pr) || 0;
+                        var orM = Number(c.or) || 0;
+                        var maxM = Number(c.maxMarks) || 0;
+
+                        totL += L; totT += T; totP += P; totCr += cr;
+                        totCCE += cce; totESE += ese; totTW += tw; totPR += pr; totOR += orM; totMax += maxM;
+
+                        return (
+                            '<tr>' +
+                                '<td><span class="badge badge-primary">' + escapeHtml(c.category || '—') + '</span></td>' +
+                                '<td class="mono" style="color:var(--text-muted);">' + escapeHtml(c.code || '—') + '</td>' +
+                                '<td><strong>' + escapeHtml(c.name) + '</strong></td>' +
+                                '<td class="text-center mono">' + fmt(L) + '</td>' +
+                                '<td class="text-center mono">' + fmt(T) + '</td>' +
+                                '<td class="text-center mono">' + fmt(P) + '</td>' +
+                                '<td class="text-center mono"><strong>' + cr + '</strong></td>' +
+                                '<td class="text-center mono">' + fmt(cce) + '</td>' +
+                                '<td class="text-center mono">' + fmt(ese) + '</td>' +
+                                '<td class="text-center mono">' + fmt(tw) + '</td>' +
+                                '<td class="text-center mono">' + fmt(pr) + '</td>' +
+                                '<td class="text-center mono">' + fmt(orM) + '</td>' +
+                                '<td class="text-right mono"><strong>' + maxM + '</strong></td>' +
+                            '</tr>'
+                        );
+                    }).join('');
+
+                    var card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML =
+                        '<div class="card-header">' +
+                            '<div>' +
+                                '<div class="card-title">' + escapeHtml(sem.title) + ' Curriculum Scheme</div>' +
+                                '<div class="card-subtitle">' + escapeHtml(sem.subtitle) + '</div>' +
+                            '</div>' +
+                            '<span class="badge badge-success">' + totCr + ' Credits • ' + totMax + ' Marks</span>' +
+                        '</div>' +
+                        '<div class="table-wrap">' +
+                            '<table style="min-width: 780px;">' +
+                                '<thead>' +
+                                    '<tr>' +
+                                        '<th rowspan="2">Category</th>' +
+                                        '<th rowspan="2">Code</th>' +
+                                        '<th rowspan="2">Course Title</th>' +
+                                        '<th colspan="3" class="text-center">Teaching (Hrs)</th>' +
+                                        '<th rowspan="2" class="text-center">Credits</th>' +
+                                        '<th colspan="2" class="text-center">Theory (Marks)</th>' +
+                                        '<th colspan="3" class="text-center">Lab (Marks)</th>' +
+                                        '<th rowspan="2" class="text-right">Total</th>' +
+                                    '</tr>' +
+                                    '<tr>' +
+                                        '<th class="text-center">L</th>' +
+                                        '<th class="text-center">T</th>' +
+                                        '<th class="text-center">P</th>' +
+                                        '<th class="text-center">CCE/MSE</th>' +
+                                        '<th class="text-center">ESE</th>' +
+                                        '<th class="text-center">TW</th>' +
+                                        '<th class="text-center">PR</th>' +
+                                        '<th class="text-center">OR</th>' +
+                                    '</tr>' +
+                                '</thead>' +
+                                '<tbody>' + rows + '</tbody>' +
+                                '<tfoot>' +
+                                    '<tr>' +
+                                        '<td colspan="3">TOTAL</td>' +
+                                        '<td class="text-center mono">' + fmt(totL) + '</td>' +
+                                        '<td class="text-center mono">' + fmt(totT) + '</td>' +
+                                        '<td class="text-center mono">' + fmt(totP) + '</td>' +
+                                        '<td class="text-center mono">' + totCr + '</td>' +
+                                        '<td class="text-center mono">' + fmt(totCCE) + '</td>' +
+                                        '<td class="text-center mono">' + fmt(totESE) + '</td>' +
+                                        '<td class="text-center mono">' + fmt(totTW) + '</td>' +
+                                        '<td class="text-center mono">' + fmt(totPR) + '</td>' +
+                                        '<td class="text-center mono">' + fmt(totOR) + '</td>' +
+                                        '<td class="text-right mono">' + totMax + '</td>' +
+                                    '</tr>' +
+                                '</tfoot>' +
+                            '</table>' +
+                        '</div>';
+
+                    container.appendChild(card);
+                });
+            }
+
+            // Tab switching
+            var tabCalc = document.getElementById('tabCalc');
+            var tabDetails = document.getElementById('tabDetails');
+            var viewCalc = document.getElementById('viewCalc');
+            var viewDetails = document.getElementById('viewDetails');
+
+            tabCalc.addEventListener('click', function () {
+                tabCalc.classList.add('active');
+                tabDetails.classList.remove('active');
+                viewCalc.classList.remove('hidden');
+                viewDetails.classList.add('hidden');
+            });
+
+            tabDetails.addEventListener('click', function () {
+                tabDetails.classList.add('active');
+                tabCalc.classList.remove('active');
+                viewDetails.classList.remove('hidden');
+                viewCalc.classList.add('hidden');
+                renderDetails();
+            });
+
+            // Header buttons
+            document.getElementById('btnTheme').addEventListener('click', function () {
+                state.theme = state.theme === 'dark' ? 'light' : 'dark';
+                saveState();
+                applyTheme();
+            });
+
+            document.getElementById('btnEdit').addEventListener('click', function () {
+                editMode = !editMode;
+                this.textContent = editMode ? '✅ Done Editing' : '✏️ Edit Mode';
+                this.classList.toggle('btn-primary', editMode);
+                renderSemesters();
+            });
+
+            document.getElementById('btnReset').addEventListener('click', function () {
+                state.data = cloneObj(DEFAULT_DATA);
+                state.strictRounding = false;
+                editMode = false;
+                var editBtn = document.getElementById('btnEdit');
+                editBtn.textContent = '✏️ Edit Mode';
+                editBtn.classList.remove('btn-primary');
+                saveState();
+                applyRoundingUI();
+                renderSemesters();
+                renderDetails();
+            });
+
+            // Rounding toggle buttons
+            document.getElementById('btnRoundNearest').addEventListener('click', function () {
+                state.strictRounding = false;
+                saveState();
+                applyRoundingUI();
+                updateCalculations();
+            });
+
+            document.getElementById('btnRoundStrict').addEventListener('click', function () {
+                state.strictRounding = true;
+                saveState();
+                applyRoundingUI();
+                updateCalculations();
+            });
+
+            // Initial render
+            applyTheme();
+            applyRoundingUI();
+            renderSemesters();
+            renderDetails();
+        });
+    </script>
+</body>
+</html>
